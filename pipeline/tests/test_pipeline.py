@@ -68,7 +68,7 @@ def test_retry_recovers_then_gives_up():
 
     assert with_retry(flaky, "X", sleep=lambda s: None) == [("2026-01-02", 1.0)]
     with pytest.raises(CollectError):
-        with_retry(lambda: [], "VAZIO", sleep=lambda s: None)
+        with_retry(list, "VAZIO", sleep=lambda s: None)
 
 
 def fresh_dates(today_iso="2026-11-20"):

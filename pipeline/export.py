@@ -9,13 +9,27 @@ from __future__ import annotations
 import json
 import shutil
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from . import db, ibge, macro
-from .assets import ASSETS, BY_SYMBOL, DEFAULT_PORTFOLIO, INDICATORS, LOGO_DOMAINS, PORTFOLIO_CANDIDATES, PULSE
+from .assets import (
+    ASSETS,
+    BY_SYMBOL,
+    DEFAULT_PORTFOLIO,
+    INDICATORS,
+    LOGO_DOMAINS,
+    PORTFOLIO_CANDIDATES,
+    PULSE,
+)
 from .glossary import CATEGORIES, GLOSSARY
-from .metrics import PERIODS, align_ffill, base100, daily_change, period_stats  # cdi_index, ipca_index: feature desativada
+from .metrics import (  # cdi_index, ipca_index: feature desativada
+    PERIODS,
+    align_ffill,
+    base100,
+    daily_change,
+    period_stats,
+)
 
 SCHEMA_VERSION = 1
 OUT_DIR = db.ROOT / "web" / "public" / "data"
@@ -55,7 +69,7 @@ def _macro(conn: sqlite3.Connection) -> dict:
 
 def build(conn: sqlite3.Connection, generated_at: datetime | None = None) -> dict[str, object]:
     """Monta todos os documentos em memória: {caminho relativo: conteúdo}."""
-    generated_at = generated_at or datetime.now(timezone.utc)
+    generated_at = generated_at or datetime.now(UTC)
     series_by_symbol = {}
     for a in ASSETS:
         s = db.price_series(conn, a.symbol)
