@@ -6,6 +6,7 @@ Um job com falha gera e-mail automático do GitHub para o dono do repositório.
 
 from __future__ import annotations
 
+import calendar
 import os
 from datetime import date
 
@@ -81,7 +82,16 @@ def check_ibge(last_dates: dict[str, str], today: date) -> list[str]:
 
 # BIS: a taxa básica do mês M sai no início de M+1; a inflação chega com ~1 mês de atraso
 # em relação às fontes nacionais (o CPI de M costuma aparecer perto do fim de M+1 ou em M+2).
-MAX_LAG_BIS_DAYS = {"policy": 100, "cpi": 120}  # a Índia costuma chegar ~1 mês depois dos demais
+# A idade conta do FIM do mês de referência (a taxa é a do último dia do mês): contar do
+# dia 1º inflava o atraso em até 30 dias e acusou a Índia em dez/26 (set/26 = 101 dias,
+# 72 de fato). A taxa da Índia costuma chegar ~2 meses depois da dos demais países.
+MAX_LAG_BIS_DAYS = {"policy": 100, "cpi": 120}
+
+
+def month_end(d: str) -> date:
+    """'2026-09-01' → 2026-09-30 (último dia do mês de referência)."""
+    first = date.fromisoformat(d)
+    return first.replace(day=calendar.monthrange(first.year, first.month)[1])
 
 
 def check_bis(last_dates: dict[str, str], today: date) -> list[str]:
@@ -94,9 +104,9 @@ def check_bis(last_dates: dict[str, str], today: date) -> list[str]:
             if d is None:
                 problems.append(f"BIS {kind}:{country}: sem nenhum dado")
                 continue
-            n = (today - date.fromisoformat(d)).days
+            n = (today - month_end(d)).days
             if n > limit:
-                problems.append(f"BIS {kind}:{country}: último dado em {d} ({n} dias; limite {limit})")
+                problems.append(f"BIS {kind}:{country}: último dado em {d[:7]} ({n} dias desde o fim do mês; limite {limit})")
     return problems
 
 
