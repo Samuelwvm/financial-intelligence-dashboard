@@ -121,6 +121,8 @@ Formato: **decisão** · motivo · alternativas consideradas.
     - **Menu de país:** a altura máxima passou para `min(24rem, 60vh)`, então os 9 países cabem sem rolagem. Se a tela for baixa, a lista usa a classe `.thin-scroll`, uma barra fina na cor da borda, sem trilho e sem setas.
     - **`Segmented` usa `inline-flex`:** o fundo do seletor tem o tamanho dos botões em qualquer card.
 
+49. **Saúde do BIS conta a idade do fim do mês.** Em 11/12/2026 o job diário falhou: a taxa básica da Índia mais recente era de set/26 e a verificação mediu 101 dias (limite 100). O site foi publicado normalmente; só a verificação ficou vermelha. Um dado mensal do BIS é o valor do **último dia** do mês, mas a idade era contada do dia 1º, o que somava até 30 dias. Agora conta de 30/09, o que dá 72 dias, dentro do limite. Os limites continuam 100 dias (taxa básica) e 120 (inflação), agora contados do fim do mês. O BIS costuma publicar a taxa da Índia cerca de 2 meses depois da dos demais países. Testes em `pipeline/tests/test_health_bis.py`, incluindo esse caso real.
+
 ## Adaptações em relação ao mockup
 
 - **Tela de ativo:** no lugar do eyebrow "RADAR FINANCEIRO" há o link "‹ BRASIL / MUNDO / CRIPTO", com o mesmo estilo (12px, 600, cor positiva) e alvo de toque de 44px. Sem ele, não haveria como voltar à lista.
