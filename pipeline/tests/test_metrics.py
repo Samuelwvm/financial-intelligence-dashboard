@@ -3,7 +3,14 @@ from statistics import stdev
 
 import pytest
 
-from pipeline.metrics import align_ffill, base100, daily_change, period_stats, period_window, volatility
+from pipeline.metrics import (
+    align_ffill,
+    base100,
+    daily_change,
+    period_stats,
+    period_window,
+    volatility,
+)
 
 # Pregões de seg a sex (sem sábado/domingo), como uma ação.
 STOCK = [

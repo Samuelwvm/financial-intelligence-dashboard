@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import csv
 import io
+import math
 import sqlite3
 from datetime import date
 
@@ -61,7 +62,7 @@ def parse_csv(text: str, kind: str) -> list[tuple[str, str, float]]:
             value = float(raw)
         except (TypeError, ValueError):
             continue
-        if value != value:  # NaN
+        if math.isnan(value):
             continue
         out.append((f"{period}-01", f"{kind}:{country}", value))
     return out

@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Iterable, Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DB = ROOT / "data" / "finance.db"
@@ -65,7 +65,7 @@ def upsert_prices(conn: sqlite3.Connection, symbol: str, rows: Iterable[tuple[st
 
 
 def log_update(conn: sqlite3.Connection, status: str, details: str) -> None:
-    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    now = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
     conn.execute("INSERT INTO update_logs (date, status, details) VALUES (?, ?, ?)", (now, status, details))
 
 

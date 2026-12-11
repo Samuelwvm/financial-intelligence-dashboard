@@ -15,14 +15,21 @@ from __future__ import annotations
 import argparse
 import sys
 import time
+from datetime import timedelta
 
 import pandas as pd
 
 from . import bis, db, export, health, ibge
 from .assets import ASSETS, INDICATORS
-from datetime import timedelta
-
-from .collectors import CollectResult, clean_rows, fetch_bcb, fetch_yahoo, utc_today, window_start, with_retry
+from .collectors import (
+    CollectResult,
+    clean_rows,
+    fetch_bcb,
+    fetch_yahoo,
+    utc_today,
+    window_start,
+    with_retry,
+)
 
 KEEP_DAYS = 400  # preços
 KEEP_DAYS_MACRO = 800  # indicadores do BCB: 24 meses de juro real e inflação × meta
@@ -36,7 +43,7 @@ def collect(conn, today) -> CollectResult:
     fetched: dict[str, list[tuple[str, float]]] = {}
     for a in ASSETS:
         try:
-            rows = clean_rows(with_retry(lambda: fetch_yahoo(a.symbol, start), a.symbol), today)
+            rows = clean_rows(with_retry(lambda a=a: fetch_yahoo(a.symbol, start), a.symbol), today)
             if not rows:
                 raise RuntimeError("nenhuma linha válida")
             fetched[a.symbol] = rows
@@ -45,7 +52,7 @@ def collect(conn, today) -> CollectResult:
         time.sleep(0.3)  # gentileza com a fonte
     for ind in INDICATORS:
         try:
-            rows = clean_rows(with_retry(lambda: fetch_bcb(ind.bcb_code, macro_start, today), ind.symbol), today, allow_nonpositive=True)
+            rows = clean_rows(with_retry(lambda ind=ind: fetch_bcb(ind.bcb_code, macro_start, today), ind.symbol), today, allow_nonpositive=True)
             fetched[ind.symbol] = rows
         except Exception as exc:  # noqa: BLE001
             result.failed[ind.symbol] = str(exc)
@@ -131,7 +138,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             with db.connect() as conn:  # uma transação: ou grava tudo que foi coletado, ou nada
                 result = collect(conn, today)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — registra no banco e sai com código 2
             with db.connect() as conn:
                 db.log_update(conn, "Erro", str(exc)[:500])
             print(f"ERRO na coleta: {exc}", file=sys.stderr)
